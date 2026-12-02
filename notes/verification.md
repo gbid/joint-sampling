@@ -1,0 +1,19 @@
+# What the verification covers
+
+The complete theorems are in [the paper](../manuscript/sampling.pdf). The four Lean modules build together with `lake build`. The following table identifies the boundary between the checked statements and the arguments that use them.
+
+| Paper or supplement | Checked statements | Written steps |
+|---|---|---|
+| Theorem 1, upper bound | [SharedTree](../JointSampling/SharedTree.lean) checks `acceptance_mass`, `harmonic_drift` and `finite_work_bound` under their finite mean and potential assumptions. | Simulation from independent proposal trials, conditioning on the pretrial history, summing fees until termination and the infinite-horizon limit. |
+| Theorem 1, lower bound | [Branching](../JointSampling/Branching.lean) checks master output counts and cost, equal cardinalities of bijection fibers for two unseen slots, one-step avoidance and product bounds, the charge for inspected names, a cheap feasible cover and expectation accounting for the two bad events. | Uniform posterior under a fixed adaptive transcript, independence of the random equipartitions, their hypergeometric avoidance law, counting possible sets, asymptotics and padding to all job counts. |
+| Proposition 5 and the optional-branch supplement | [SharedAccess](../JointSampling/SharedAccess.lean) checks three-job capacities, the two samplers on a common 30-element tape, their costs, the finite amplification inequalities and the final constant-factor arithmetic. | Common observations up to the first inspection, and marginal and cost accounting after the first actual admission. |
+| Theorem 6 and the graph supplement | [FairEdges](../JointSampling/FairEdges.lean) checks the finite-tape cost bound under region, coloring and internal-edge coverage hypotheses, the four-cycle completion count, the unique-loser lemma and bounded-degree and biclique recurrence inequalities. | Online region construction, extension to paths, random relabeling, hierarchy induction, stable-set projection and hardness reduction. |
+| Private rows and deeper trees | [SharedTree](../JointSampling/SharedTree.lean) checks coupon counts, the inspection tradeoff under its finite hypotheses, transversal size, finite weighted tail integration, balanced tree leaf counts and the heavy-child induction. | Deferred decisions for adaptively arriving jobs, random-pool existence, concentration bounds, policies respecting the reveal order and their full path marginals. |
+
+The project pins Mathlib's transitive revisions in [the manifest](../lake-manifest.json). Each module contains explicit `#print axioms` commands. Across the four modules they report only `propext`, `Classical.choice` and `Quot.sound` as dependencies. Install the pinned toolchain through elan, then run the commands in [the README](../README.md) from the project root.
+
+## Exact finite checks
+
+- [Hidden groups](../checks/hidden_groups.py) verifies the master coupling's path counts on all 1,296 two-job equipartition arrays for two two-slot groups and four labels. An adaptive query rule repeats a group with probability $3/5$ over all 720 name assignments to three two-slot groups. Three fixed paths using two distinct groups miss one job with probability $1/10$ and cover two independent jobs with probability $81/100$ in the six-label example.
+- [Tree examples](../checks/tree.py) checks the six-job synchronous value $6/5$, the marginals and union fee $6397/817$ of a weighted nonuniform branch, all 576 job–leaf marginals in a two-level example, and 15,625 ways of routing four jobs for each supported pair.
+- [Graph examples](../checks/edges.py) exhausts orders and region birth coins on four- and six-cycles. Their worst expected costs are $5/2$ and $15/4$. The best fixed local selector averaged over four-cycle relabelings costs $8/3$. A finite eight-key matching construction gives an unrestricted greedy cost of $89/16$.
